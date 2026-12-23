@@ -4,6 +4,7 @@
 --       sqlite3 big.db ".read sample_data.sql"
 --       sqlite3 big.db ".read bonus/index_many_rows.sql"
 -- 전용 문법: date()의 날짜 계산과 .timer는 SQLite 전용입니다. 가짜 이력을 만들고 시간을 재려고 썼습니다.
+PRAGMA foreign_keys = ON;
 .headers on
 .mode box
 
