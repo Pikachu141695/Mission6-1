@@ -30,6 +30,10 @@ BEGIN;
 INSERT INTO loans_split VALUES (90, 999, '주인 없는 대여');
 .print '--- 검사를 껐을 때: 999번 회원의 대여가 저장됨 ---'
 SELECT * FROM loans_split WHERE member_id = 999;
+.print '--- 회원 표와 JOIN하면 그 대여만 조용히 빠짐 ---'
+SELECT (SELECT COUNT(*) FROM loans_split) AS loans,
+       (SELECT COUNT(*) FROM loans_split AS l
+        INNER JOIN members_split AS m ON m.member_id = l.member_id) AS loans_joined;
 ROLLBACK;
 
 -- 검사를 켜고 네 가지 위반을 시도합니다. 모두 오류가 나야 합니다.

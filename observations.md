@@ -142,14 +142,20 @@ $ sqlite3 practice.db ".read practice/08_split_constraints.sql"
 ╞═════════╪═══════════╪════════════════╡
 │      90 │       999 │ 주인 없는 대여 │
 ╰─────────┴───────────┴────────────────╯
+--- 회원 표와 JOIN하면 그 대여만 조용히 빠짐 ---
+╭───────┬──────────────╮
+│ loans │ loans_joined │
+╞═══════╪══════════════╡
+│     4 │            3 │
+╰───────┴──────────────╯
 --- 기본 키 중복 ---
-Error near line 38 of practice/08_split_constraints.sql: UNIQUE constraint failed: members_split.member_id
+Error near line 42 of practice/08_split_constraints.sql: UNIQUE constraint failed: members_split.member_id
 --- 없는 회원을 가리키는 외래 키 ---
-Error near line 40 of practice/08_split_constraints.sql: FOREIGN KEY constraint failed
+Error near line 44 of practice/08_split_constraints.sql: FOREIGN KEY constraint failed
 --- NOT NULL ---
-Error near line 42 of practice/08_split_constraints.sql: NOT NULL constraint failed: members_split.name
+Error near line 46 of practice/08_split_constraints.sql: NOT NULL constraint failed: members_split.name
 --- UNIQUE ---
-Error near line 44 of practice/08_split_constraints.sql: UNIQUE constraint failed: members_split.phone
+Error near line 48 of practice/08_split_constraints.sql: UNIQUE constraint failed: members_split.phone
 --- 거부된 뒤 행 수 (처음과 같음) ---
 ╭─────────┬───────╮
 │ members │ loans │
@@ -159,6 +165,16 @@ Error near line 44 of practice/08_split_constraints.sql: UNIQUE constraint faile
 ```
 
 검사를 끄면 회원 표에 없는 999번 회원의 대여가 그대로 들어갑니다. 켜면 똑같이 999번을 가리키는 입력이 거부됩니다. 네 번 거부된 뒤에도 행 수는 처음과 같아서, 잘못된 값이 하나도 저장되지 않았음을 알 수 있습니다.
+
+### 2-3. 가장 중요한 제약 하나를 고른다면: 외래 키
+
+네 제약 가운데 이 도서관 데이터를 가장 크게 지켜 주는 것은 **외래 키**라고 판단했습니다.
+
+- **지키는 범위가 다릅니다.** 기본 키, NOT NULL, UNIQUE는 한 표 안의 값을 지킵니다. 외래 키만 표와 표 사이의 연결을 지킵니다. 이 설계는 대여를 회원, 책과 나누어 저장했으므로 연결이 끊기면 대여 기록이 쓸모없어집니다.
+- **어겨졌을 때 눈에 띄지 않습니다.** 이름이 빈 회원은 목록에서 바로 보입니다. 하지만 없는 회원의 대여는 2-2처럼 대여 표에는 4건이 있는데 회원 표와 JOIN하면 3건만 나옵니다. 오류도 없이 한 건이 빠져서, 책 한 권이 어디 갔는지 모르게 됩니다.
+- **SQLite에서는 직접 켜야 합니다.** 다른 셋은 선언만 하면 지켜지지만, 외래 키는 연결할 때마다 켜지 않으면 선언해 두고도 막지 못합니다. 그래서 가장 신경 써야 하는 제약이기도 합니다.
+
+기본 키가 덜 중요하다는 뜻은 아닙니다. 외래 키가 가리킬 대상을 하나로 정해 주는 것이 기본 키라서, 둘은 함께 있어야 합니다.
 
 ## 샘플 데이터 확인 ([practice/09_check_data.sql](practice/09_check_data.sql))
 
@@ -448,7 +464,7 @@ $ sqlite3 big.db ".read bonus/index_many_rows.sql"
 │      18 │         6 │      14 │ 2026-12-15 │
 │      19 │         3 │       4 │ 2026-12-19 │
 ╰─────────┴───────────┴─────────┴────────────╯
-Run Time: real 0.010754 user 0.002880 sys 0.007886
+Run Time: real 0.010529 user 0.006552 sys 0.003959
 --- due_on 하나만 ---
 ╭─────────┬───────────┬─────────┬────────────╮
 │ loan_id │ member_id │ book_id │   due_on   │
@@ -458,7 +474,7 @@ Run Time: real 0.010754 user 0.002880 sys 0.007886
 │      18 │         6 │      14 │ 2026-12-15 │
 │      19 │         3 │       4 │ 2026-12-19 │
 ╰─────────┴───────────┴─────────┴────────────╯
-Run Time: real 0.070542 user 0.066322 sys 0.003901
+Run Time: real 0.067122 user 0.059187 sys 0.007938
 --- returned_on, due_on 함께 ---
 ╭─────────┬───────────┬─────────┬────────────╮
 │ loan_id │ member_id │ book_id │   due_on   │
@@ -468,14 +484,14 @@ Run Time: real 0.070542 user 0.066322 sys 0.003901
 │      18 │         6 │      14 │ 2026-12-15 │
 │      19 │         3 │       4 │ 2026-12-19 │
 ╰─────────┴───────────┴─────────┴────────────╯
-Run Time: real 0.000251 user 0.000234 sys 0.000020
+Run Time: real 0.000132 user 0.000126 sys 0.000008
 ```
 
 | 인덱스 | 걸린 시간 (`real`) |
 | --- | --- |
-| 없음 | 0.010754초 |
-| `due_on` 하나만 | 0.070542초 |
-| `returned_on, due_on` 함께 | 0.000251초 |
+| 없음 | 0.010529초 |
+| `due_on` 하나만 | 0.067122초 |
+| `returned_on, due_on` 함께 | 0.000132초 |
 
 `due_on` 하나만 건 인덱스는 오히려 느렸습니다. 지난 대여는 거의 다 예정일이 오늘보다 앞서서, 인덱스를 타도 거의 모든 행을 하나씩 찾아가야 하기 때문입니다. 미반납 여부를 앞에 두면 8건만 남은 곳에서 바로 찾습니다.
 
