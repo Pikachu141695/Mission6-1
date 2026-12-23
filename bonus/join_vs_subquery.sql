@@ -1,57 +1,20 @@
--- 보너스 2: '과학' 분야 책을 빌린 적이 있는 회원을 두 방식으로 조회합니다.
+-- 보너스 2: Q8의 질문 "한 번도 대여되지 않은 책은?"을 두 방식으로 풉니다.
 -- 실행: sqlite3 library.db ".read bonus/join_vs_subquery.sql"
+-- 두 쿼리 모두 공통 문법만 사용했습니다.
 .headers on
 .mode box
 
-.print '--- JOIN ---'
--- 한 회원이 여러 번 빌리면 행이 겹치므로 DISTINCT를 씁니다.
-SELECT DISTINCT m.member_id, m.name
-FROM members AS m
-JOIN loans      AS l ON l.member_id = m.member_id
-JOIN books      AS b ON b.book_id = l.book_id
-JOIN categories AS c ON c.category_id = b.category_id
-WHERE c.name = '과학'
-ORDER BY m.member_id;
+.print '--- 조인 ---'
+-- 책을 모두 남기고(LEFT JOIN), 짝이 되는 대여가 없어 NULL로 채워진 행만 고릅니다.
+SELECT b.book_id, b.title
+FROM books AS b
+LEFT JOIN loans AS l ON l.book_id = b.book_id
+WHERE l.loan_id IS NULL
+ORDER BY b.book_id;
 
-.print '--- 서브쿼리 ---'
-SELECT m.member_id, m.name
-FROM members AS m
-WHERE m.member_id IN (
-    SELECT l.member_id
-    FROM loans AS l
-    WHERE l.book_id IN (
-        SELECT b.book_id
-        FROM books AS b
-        WHERE b.category_id = (SELECT category_id FROM categories WHERE name = '과학')
-    )
-)
-ORDER BY m.member_id;
-
-.print '--- JOIN 실행 계획 ---'
-EXPLAIN QUERY PLAN
-SELECT DISTINCT m.member_id, m.name
-FROM members AS m
-JOIN loans      AS l ON l.member_id = m.member_id
-JOIN books      AS b ON b.book_id = l.book_id
-JOIN categories AS c ON c.category_id = b.category_id
-WHERE c.name = '과학'
-ORDER BY m.member_id;
-
-.print '--- 서브쿼리 실행 계획 ---'
-EXPLAIN QUERY PLAN
-SELECT m.member_id, m.name
-FROM members AS m
-WHERE m.member_id IN (
-    SELECT l.member_id
-    FROM loans AS l
-    WHERE l.book_id IN (
-        SELECT b.book_id
-        FROM books AS b
-        WHERE b.category_id = (SELECT category_id FROM categories WHERE name = '과학')
-    )
-)
-ORDER BY m.member_id;
-
--- 직접 채우기 (두 결과가 같은지):
--- 직접 채우기 (실행 계획의 차이):
--- 직접 채우기 (어느 쪽을 쓸지에 대한 판단과 이유):
+.print '--- 서브쿼리 (Q8과 같은 쿼리) ---'
+-- 안쪽 쿼리가 대여된 책 번호 목록을 만들고, 바깥 쿼리가 그 목록에 없는 책을 고릅니다.
+SELECT book_id, title
+FROM books
+WHERE book_id NOT IN (SELECT book_id FROM loans)
+ORDER BY book_id;

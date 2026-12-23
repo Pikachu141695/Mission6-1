@@ -1,109 +1,69 @@
-# 따라 하기 안내 (윈도우 기준)
+# 다시 실행하는 방법
 
-순서대로 실행하고, 화면에 나온 내용을 적힌 칸에 그대로 붙여 넣습니다. 맥과 리눅스는 1번만 다릅니다.
+저장소 폴더에서 위부터 차례로 실행하면 [observations.md](observations.md)의 결과가 똑같이 나옵니다. `sqlite3` 명령은 윈도우, 맥, 리눅스에서 같습니다.
 
-## 1. sqlite3 설치
-
-PowerShell에서 먼저 확인합니다.
+## 1. 준비
 
 ```powershell
 sqlite3 --version
 ```
 
-명령을 찾을 수 없으면 설치합니다.
+버전이 나오지 않으면 설치합니다. 윈도우는 `winget install SQLite.SQLite`, 우분투는 `sudo apt install sqlite3`를 씁니다. 맥에는 보통 이미 있습니다. 설치한 뒤에는 창을 새로 엽니다.
 
-```powershell
-winget install SQLite.SQLite
-```
+윈도우에서 한글이 깨지면 `chcp 65001`을 먼저 실행합니다.
 
-설치한 뒤 PowerShell을 닫고 새로 열어 버전을 다시 확인합니다. `winget`을 쓸 수 없으면 <https://sqlite.org/download.html>의 "Precompiled Binaries for Windows"에서 `sqlite-tools` 압축 파일을 받아 풀고, `sqlite3.exe`가 있는 폴더를 PATH에 추가합니다.
-
-맥에는 보통 이미 있습니다. 우분투는 `sudo apt install sqlite3`를 씁니다.
-
-붙여 넣을 곳: `observations.md` 맨 위의 운영 체제와 버전
-
-## 2. 폴더로 이동
-
-```powershell
-cd 저장소를_받은_경로\Mission6-1
-chcp 65001
-```
-
-`chcp 65001`은 한글 표시를 위한 것이고 윈도우에서만 씁니다.
-
-## 3. 질문과 설계 이유 먼저 쓰기
-
-`schema.sql`, `erd.md`를 읽고 `queries.sql` 상단의 후보를 고르거나 고쳐 씁니다. 그다음 `erd.md`의 "설계 이유"와 `README.md`의 "업무 질문과 설계 이유"를 채웁니다. 질문을 바꾸면 아래 쿼리와 주석도 맞게 고칩니다.
-
-## 4. DB 만들기
-
-```powershell
-sqlite3 library.db ".read schema.sql"
-sqlite3 library.db ".read sample_data.sql"
-```
-
-`sample_data.sql`을 두 번 실행하면 키가 겹칩니다. 다시 하려면 `schema.sql`부터 실행합니다.
-
-## 5. 관찰 1: 중복 저장
+## 2. 관찰 1: 중복과 수정 불일치
 
 ```powershell
 sqlite3 practice.db ".read practice/01_duplicate.sql"
 sqlite3 practice.db ".read practice/02_split.sql"
 ```
 
-붙여 넣을 곳: `observations.md`의 1-1, 1-2 (표와 코드 칸)
+첫 번째는 전화번호 세 개 중 하나만 바뀌고, 두 번째는 세 개가 모두 바뀌어 보입니다.
 
-## 6. 관찰 2: 제약 조건
+## 3. 관찰 2: 제약 위반 거부
 
 ```powershell
+sqlite3 library.db ".read schema.sql"
+sqlite3 library.db ".read sample_data.sql"
 sqlite3 library.db ".read practice/03_foreign_keys.sql"
 sqlite3 library.db ".read practice/04_duplicate_pk.sql"
 sqlite3 library.db ".read practice/05_missing_fk.sql"
 sqlite3 library.db ".read practice/06_not_null.sql"
 sqlite3 library.db ".read practice/07_unique.sql"
+sqlite3 practice.db ".read practice/08_split_constraints.sql"
 ```
 
-04부터 07까지는 오류가 나야 정상입니다. 오류가 나지 않으면 4번부터 다시 확인합니다.
+04번부터 07번까지는 오류가 나야 정상입니다. 08번에서도 오류가 네 번 나옵니다.
 
-붙여 넣을 곳: 03의 값은 2-0 표, 04부터 07의 오류 메시지는 2-1부터 2-4의 "오류 메시지 원문"
+## 4. 쿼리 10개
 
-## 7. 쿼리 실행
-
-DB를 새로 만든 뒤 실행합니다.
+Q9와 Q10이 데이터를 바꾸므로 DB를 새로 만든 뒤 실행합니다.
 
 ```powershell
 sqlite3 library.db ".read schema.sql"
 sqlite3 library.db ".read sample_data.sql"
+sqlite3 library.db ".read practice/09_check_data.sql"
 sqlite3 library.db ".read queries.sql"
 ```
 
-붙여 넣을 곳:
+`sample_data.sql`만 두 번 실행하면 기본 키가 겹쳐 오류가 납니다. 항상 `schema.sql`부터 다시 실행합니다.
 
-- 전체 출력: `observations.md`의 "조회 결과"
-- Q4, Q5의 행 수: 바로 아래 표
-- 쿼리별 요약: `queries.sql`의 `직접 채우기` 줄 뒤. 줄이 늘어나면 줄마다 `--`를 붙입니다.
-
-## 8. 보너스 (선택)
+## 5. 보너스
 
 ```powershell
+sqlite3 library.db ".read schema.sql"
+sqlite3 library.db ".read sample_data.sql"
 sqlite3 library.db ".read bonus/index.sql"
 sqlite3 library.db ".read bonus/join_vs_subquery.sql"
 ```
 
-붙여 넣을 곳: `observations.md`의 "보너스", 각 SQL 파일 끝의 `직접 채우기`
-
-## 9. 제출 전 확인
-
-남은 빈칸을 찾습니다.
+대여 30만 건으로 시간을 재는 실험은 따로 만든 `big.db`에서 합니다. 걸린 시간은 컴퓨터마다 다릅니다.
 
 ```powershell
-Get-ChildItem -Recurse -Include *.md,*.sql | Select-String "직접 채우기"
+sqlite3 big.db ".read schema.sql"
+sqlite3 big.db ".read sample_data.sql"
+sqlite3 big.db ".read bonus/index_many_rows.sql"
 ```
 
-맥과 리눅스는 `grep -rn "직접 채우기" --include="*.md" --include="*.sql" .`를 씁니다.
-
-- `queries.sql`은 `직접 채우기:` 뒤에 내용을 적었는지 봅니다. 문구가 남아 있어도 뒤가 채워져 있으면 됩니다.
-- `.md` 파일의 `<!-- ... -->`는 화면에 보이지 않습니다. 주석 자리를 지우고 그 위치에 내용을 씁니다.
-- 코드 칸(```` ```text ````)이 비어 있지 않은지 확인합니다.
-- `guide.md` 자체에 나오는 "직접 채우기"는 빈칸이 아닙니다.
-- `library.db`, `practice.db`는 `.gitignore`에 있어 올라가지 않습니다.
+`.db` 파일은 `.gitignore`에 있어 저장소에 올라가지 않습니다.
