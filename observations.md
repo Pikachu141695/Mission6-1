@@ -237,7 +237,7 @@ $ sqlite3 library.db ".read practice/09_check_data.sql"
 
 | 쿼리 | 업무 질문 또는 변경 목적 | 결과 |
 | --- | --- | --- |
-| Q1 | 반납일이 지난 대여 중 가장 오래된 5건은? | 4건. 15번 대여가 가장 오래 늦었습니다. |
+| Q1 | 반납 예정일이 지난 대여 중 가장 오래된 5건은? | 4건. 15번 대여가 가장 오래 늦었습니다. |
 | Q2 | 2020년 이후에 나온 책 중 최신 5종은? | 5종. 2025년 책이 맨 앞입니다. |
 | Q3 | 지금 대여 중인 책은 누가 언제까지 빌렸나? | 8건 |
 | Q4 | 대여한 적 있는 회원의 대여 내역은? | 24행, 회원 10명 |
@@ -410,7 +410,7 @@ $ sqlite3 library.db ".read queries.sql"
 
 ## 보너스 1. 인덱스 적용 전과 후 ([bonus/index.sql](bonus/index.sql))
 
-Q1(반납일이 지난 대여)에 `loans(returned_on, due_on)` 인덱스를 적용했습니다. Q1은 담당자가 날마다 볼 조회이고, 두 컬럼 모두 기본 키도 UNIQUE도 아닙니다.
+Q1(반납 예정일이 지난 대여)에 `loans(returned_on, due_on)` 인덱스를 적용했습니다. Q1은 담당자가 날마다 볼 조회이고, 두 컬럼 모두 기본 키도 UNIQUE도 아닙니다.
 
 ```text
 $ sqlite3 library.db ".read schema.sql"
